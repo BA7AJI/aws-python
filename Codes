@@ -1,0 +1,1663 @@
+================================================================================
+PYTHON CODING PRACTICE WITH SOLUTIONS (Q1 - Q50)
+Dataset for Model Training & Interview Preparation
+SECTION 1: STRINGS (Q1 - Q10)
+=== QUESTION 1 ===
+Category: Strings
+Title: Q1. Reverse a string
+Problem Statement:
+Given a string, return it in reverse order.
+How to Think in the Interview:
+￼ Clarify whether you must return a new string or modify in place.
+￼ State the simplest correct answer first, then mention Pythonic shortcuts.
+￼ If interviewer probes, discuss readability vs language-specific tricks.
+Solution 1 - Slicing:
+def reverse_string(s):
+return s[::-1]
+Solution 2 - Two-pointer build:
+def reverse_string(s):
+chars = list(s)
+left, right = 0, len(chars) - 1
+while left < right:
+chars[left], chars[right] = chars[right], chars[left]
+left += 1
+right -= 1
+return ''.join(chars)
+Complexity and Trade-off Summary:
+￼ Slicing: Time O(n), Space O(n) because a new string is created.
+￼ Two-pointer build: Time O(n), Space O(n) for the character list.
+Which Solution is Better and Why:
+In Python, slicing is usually the better interview answer after you mention the manual approach. It is shorter, readable, and idiomatic. The two-pointer version is useful when the interviewer wants language-agnostic thinking.
+How to Explain Verbally:
+First, I only need to visit each character once. In Python, the cleanest solution is slicing with step -1. If you want a more general algorithm, I can also explain the two-pointer swap approach used in array-based languages.
+=== QUESTION 2 ===
+Category: Strings
+Title: Q2. Check whether a string is a palindrome
+Problem Statement:
+Return True if a string reads the same forward and backward. Ignore case and non-alphanumeric characters.
+How to Think in the Interview:
+￼ Call out normalization first; many candidates jump into comparison too early.
+￼ Explain why sanitizing input changes the effective problem.
+￼ Choose between building a cleaned string or scanning from both ends.
+Solution 1 - Normalize then compare:
+def is_palindrome(s):
+cleaned = ''.join(ch.lower() for ch in s if ch.isalnum())
+return cleaned == cleaned[::-1]
+Solution 2 - Two-pointer scan:
+def is_palindrome(s):
+left, right = 0, len(s) - 1
+while left < right:
+while left < right and not s[left].isalnum():
+left += 1
+while left < right and not s[right].isalnum():
+right -= 1
+if s[left].lower() != s[right].lower():
+return False
+left += 1
+right -= 1
+return True
+Complexity and Trade-off Summary:
+￼ Normalize then compare: Time O(n), Space O(n) for the cleaned string.
+￼ Two-pointer scan: Time O(n), Space O(1) extra space.
+Which Solution is Better and Why:
+The two-pointer scan is algorithmically better because it avoids building a new string. The normalize-then-compare version is often easier to write correctly under interview pressure.
+How to Explain Verbally:
+The key is preprocessing: case and punctuation do not matter. Then I compare meaningful characters either by constructing a normalized string or by using two pointers for constant extra space.
+=== QUESTION 3 ===
+Category: Strings
+Title: Q3. Find the first non-repeating character
+Problem Statement:
+Return the first character that appears exactly once in a string. If none exists, return None.
+How to Think in the Interview:
+￼ This is a frequency-count problem, so say 'hash map' early.
+￼ Mention that order still matters, so one pass for counts and one pass for order is clean.
+￼ Avoid nested loops unless you want to present a brute-force baseline.
+Solution 1 - Two-pass frequency map:
+from collections import Counter
+def first_non_repeating(s):
+freq = Counter(s)
+for ch in s:
+if freq[ch] == 1:
+return ch
+return None
+Solution 2 - Brute force:
+def first_non_repeating(s):
+for ch in s:
+if s.count(ch) == 1:
+return ch
+return None
+Complexity and Trade-off Summary:
+￼ Two-pass frequency map: Time O(n), Space O(k) where k is number of distinct characters.
+￼ Brute force: Time O(n^2), Space O(1) extra space.
+Which Solution is Better and Why:
+The frequency-map solution is clearly better for long strings. The brute-force solution is useful only as a baseline to show how you improve from repeated scanning to one counting pass.
+How to Explain Verbally:
+Because I need both frequency and original order, I will count characters first, then scan the string again to return the first one whose count is 1.
+=== QUESTION 4 ===
+Category: Strings
+Title: Q4. Check whether two strings are anagrams
+Problem Statement:
+Return True if two strings contain the same characters with the same frequencies.
+How to Think in the Interview:
+￼ First ask whether spaces and case matter.
+￼ Say there are two main families: sorting and counting.
+￼ For large inputs, counting avoids the O(n log n) sort cost.
+Solution 1 - Sort both strings:
+def is_anagram(a, b):
+a = a.replace(' ', '').lower()
+b = b.replace(' ', '').lower()
+return sorted(a) == sorted(b)
+Solution 2 - Count frequencies:
+from collections import Counter
+def is_anagram(a, b):
+a = a.replace(' ', '').lower()
+b = b.replace(' ', '').lower()
+return Counter(a) == Counter(b)
+Complexity and Trade-off Summary:
+￼ Sort both strings: Time O(n log n), Space O(n).
+￼ Count frequencies: Time O(n), Space O(k).
+Which Solution is Better and Why:
+The Counter approach is better for performance and communicates the underlying idea directly. Sorting is still a good fallback because it is simple and often passes quickly in interviews.
+How to Explain Verbally:
+Anagrams are really a frequency-equality problem. Sorting works, but counting is more direct and scales better because each character is processed once.
+=== QUESTION 5 ===
+Category: Strings
+Title: Q5. Find the most frequent character
+Problem Statement:
+Return the character with highest frequency in a string and its count.
+How to Think in the Interview:
+￼ Ask what to do in ties: first seen, lexicographically smallest, or any valid answer.
+￼ A hash map is the natural structure because you need counts.
+￼ If ties matter, mention how you preserve order.
+Solution 1 - Counter with max:
+from collections import Counter
+def most_frequent_char(s):
+if not s:
+return None
+freq = Counter(s)
+ch = max(freq, key=freq.get)
+return ch, freq[ch]
+Solution 2 - Manual scan with tie handling:
+def most_frequent_char(s):
+if not s:
+return None
+freq = {}
+best_char, best_count = None, 0
+for ch in s:
+freq[ch] = freq.get(ch, 0) + 1
+if freq[ch] > best_count:
+best_char, best_count = ch, freq[ch]
+return best_char, best_count
+Complexity and Trade-off Summary:
+￼ Counter with max: Time O(n), Space O(k).
+￼ Manual scan with tie handling: Time O(n), Space O(k).
+Which Solution is Better and Why:
+Both are linear. The manual scan is slightly better in interviews when you want explicit tie control and want to show you understand the running best pattern.
+How to Explain Verbally:
+I need one pass to count and optionally maintain the current best. That keeps the solution linear and lets me control tie-breaking behavior cleanly.
+=== QUESTION 6 ===
+Category: Strings
+Title: Q6. Longest common prefix
+Problem Statement:
+Given a list of strings, return the longest prefix shared by all of them.
+How to Think in the Interview:
+￼ Clarify empty input first.
+￼ Mention two common directions: compare character by character or sort and compare extremes.
+￼ The prefix can only shrink as you inspect more strings.
+Solution 1 - Vertical scanning:
+def longest_common_prefix(words):
+if not words:
+return ''
+prefix = words[0]
+for word in words[1:]:
+while not word.startswith(prefix):
+prefix = prefix[:-1]
+if not prefix:
+return ''
+return prefix
+Solution 2 - Sort and compare first/last:
+def longest_common_prefix(words):
+if not words:
+return ''
+words = sorted(words)
+first, last = words[0], words[-1]
+i = 0
+while i < min(len(first), len(last)) and first[i] == last[i]:
+i += 1
+return first[:i]
+Complexity and Trade-off Summary:
+￼ Vertical scanning: Time up to O(n * m), where m is prefix length, Space O(1) extra.
+￼ Sort and compare first/last: Time O(n log n * m) due to sorting, Space O(n) depending on sorting internals.
+Which Solution is Better and Why:
+Vertical scanning is usually better because it avoids sorting and directly shrinks the candidate prefix. The sorted approach is elegant and easy to reason about for small lists.
+How to Explain Verbally:
+The common prefix can only get shorter. So I start with the first word as a candidate and keep trimming it until every other word matches.
+=== QUESTION 7 ===
+Category: Strings
+Title: Q7. Compress a string with counts
+Problem Statement:
+Convert 'aaabbc' into 'a3b2c1'.
+How to Think in the Interview:
+￼ State whether single characters should stay as c or become c1.
+￼ This is a run-length encoding pattern.
+￼ Use a result list instead of repeated string concatenation.
+Solution 1 - Single pass with write buffer:
+def compress_string(s):
+if not s:
+return ''
+result = []
+count = 1
+for i in range(1, len(s) + 1):
+if i < len(s) and s[i] == s[i - 1]:
+count += 1
+else:
+result.append(s[i - 1] + str(count))
+count = 1
+return ''.join(result)
+Solution 2 - groupby based:
+from itertools import groupby
+def compress_string(s):
+return ''.join(ch + str(sum(1 for _ in group)) for ch, group in groupby(s))
+Complexity and Trade-off Summary:
+￼ Single pass with write buffer: Time O(n), Space O(n).
+￼ groupby based: Time O(n), Space O(n).
+Which Solution is Better and Why:
+The explicit single-pass version is usually better in interviews because it is easier to debug and discuss. groupby is concise but may look magical if you cannot explain it.
+How to Explain Verbally:
+This is a run-tracking problem. I keep counting the current streak, and when the character changes, I flush the previous character and count to the output buffer.
+=== QUESTION 8 ===
+Category: Strings
+Title: Q8. Validate parentheses
+Problem Statement:
+Return True if every opening bracket has a matching closing bracket in correct order.
+How to Think in the Interview:
+￼ Say 'stack' immediately because this is a nesting problem.
+￼ Explain that order matters, not just counts.
+￼ Call out early failure on unexpected closing brackets.
+Solution 1 - Stack with map:
+def is_valid_parentheses(s):
+pairs = {')': '(', ']': '[', '}': '{'}
+stack = []
+for ch in s:
+if ch in pairs.values():
+stack.append(ch)
+elif ch in pairs:
+if not stack or stack[-1] != pairs[ch]:
+return False
+stack.pop()
+return not stack
+Solution 2 - Repeated replacement:
+def is_valid_parentheses(s):
+prev = None
+while prev != s:
+prev = s
+s = s.replace('()', '').replace('[]', '').replace('{}', '')
+return s == ''
+Complexity and Trade-off Summary:
+￼ Stack with map: Time O(n), Space O(n) in worst case.
+￼ Repeated replacement: Worst-case Time can degrade beyond O(n), Space O(n).
+Which Solution is Better and Why:
+The stack solution is the correct interview answer because it is linear and generalizes well. Repeated replacement is clever but less efficient and harder to extend.
+How to Explain Verbally:
+Nested structures are naturally handled with a stack. Every opening bracket is pushed, and every closing bracket must match the current top.
+=== QUESTION 9 ===
+Category: Strings
+Title: Q9. Count vowels and consonants
+Problem Statement:
+Return counts of vowels and consonants in a string. Ignore spaces, digits, and punctuation.
+How to Think in the Interview:
+￼ Clarify what counts as a letter.
+￼ Mention normalization to lowercase once.
+￼ This is simple but good for showing clean edge-case handling.
+Solution 1 - Single pass with set lookup:
+def count_vowels_consonants(s):
+vowels = set('aeiou')
+vowel_count = consonant_count = 0
+for ch in s.lower():
+if ch.isalpha():
+if ch in vowels:
+vowel_count += 1
+else:
+consonant_count += 1
+return vowel_count, consonant_count
+Solution 2 - Counter by filtering:
+def count_vowels_consonants(s):
+letters = [ch.lower() for ch in s if ch.isalpha()]
+vowels = sum(ch in 'aeiou' for ch in letters)
+consonants = len(letters) - vowels
+return vowels, consonants
+Complexity and Trade-off Summary:
+￼ Single pass with set lookup: Time O(n), Space O(1).
+￼ Counter by filtering: Time O(n), Space O(n) for filtered list.
+Which Solution is Better and Why:
+The single-pass version is better because it uses constant extra space and keeps the logic explicit. The filtered-list version is readable but allocates more.
+How to Explain Verbally:
+First discard non-letters, then classify the remaining letters into vowel or consonant.
+=== QUESTION 10 ===
+Category: Strings
+Title: Q10. Word frequency from a sentence
+Problem Statement:
+Return a dictionary of word counts from a text. Treat words case-insensitively.
+How to Think in the Interview:
+￼ Mention tokenization and punctuation cleanup up front.
+￼ A Counter is perfect once tokens are normalized.
+￼ If this were production, you would discuss regex/token rules in more detail.
+Solution 1 - Regex tokenize + Counter:
+import re
+from collections import Counter
+def word_frequency(text):
+words = re.findall(r"[a-zA-Z0-9']+", text.lower())
+return dict(Counter(words))
+Solution 2 - Manual split and strip:
+from collections import Counter
+def word_frequency(text):
+words = []
+for token in text.lower().split():
+cleaned = token.strip(".,!?;:"'()[]{}")
+if cleaned:
+words.append(cleaned)
+return dict(Counter(words))
+Complexity and Trade-off Summary:
+￼ Regex tokenize + Counter: Time O(n), Space O(k).
+￼ Manual split and strip: Time O(n), Space O(k).
+Which Solution is Better and Why:
+The regex solution is usually better because tokenization rules are explicit and easier to extend. The manual strip approach is acceptable for simpler punctuation assumptions.
+How to Explain Verbally:
+The key is normalization before counting. Once words are lowercased and cleaned, the rest is a straightforward frequency-map problem.
+SECTION 2: LISTS (Q11 - Q20)
+=== QUESTION 11 ===
+Category: Lists
+Title: Q11. Remove duplicates while preserving order
+Problem Statement:
+Given a list, return a new list with duplicates removed but original order preserved.
+How to Think in the Interview:
+￼ Say that a set alone loses order.
+￼ You need both a result list and a seen set.
+￼ Mention dict.fromkeys as a Pythonic shortcut.
+Solution 1 - Seen set + output list:
+def dedupe_preserve_order(items):
+seen = set()
+result = []
+for item in items:
+if item not in seen:
+seen.add(item)
+result.append(item)
+return result
+Solution 2 - dict.fromkeys shortcut:
+def dedupe_preserve_order(items):
+return list(dict.fromkeys(items))
+Complexity and Trade-off Summary:
+￼ Seen set + output list: Time O(n), Space O(n).
+￼ dict.fromkeys shortcut: Time O(n), Space O(n).
+Which Solution is Better and Why:
+dict.fromkeys is beautifully concise in Python 3.7+, but the seen-set version is often better in interviews because it shows the underlying idea and works even when you want custom conditions.
+How to Explain Verbally:
+The challenge is preserving order. A set helps test whether an element was seen before, and the result list preserves the first occurrence.
+=== QUESTION 12 ===
+Category: Lists
+Title: Q12. Find the missing number from 1 to n
+Problem Statement:
+An array contains numbers from 1 to n with exactly one number missing. Return the missing number.
+How to Think in the Interview:
+￼ Clarify whether numbers are unique and exactly one is missing.
+￼ Mention both arithmetic-sum and XOR ideas.
+￼ Arithmetic is simplest unless overflow is a concern in another language.
+Solution 1 - Expected sum minus actual sum:
+def missing_number(nums, n):
+expected = n * (n + 1) // 2
+return expected - sum(nums)
+Solution 2 - XOR trick:
+from functools import reduce
+from operator import xor
+def missing_number(nums, n):
+xor_all = reduce(xor, range(1, n + 1), 0)
+xor_nums = reduce(xor, nums, 0)
+return xor_all ^ xor_nums
+Complexity and Trade-off Summary:
+￼ Expected sum minus actual sum: Time O(n), Space O(1).
+￼ XOR trick: Time O(n), Space O(1).
+Which Solution is Better and Why:
+The arithmetic solution is better in Python because it is simpler and more readable. The XOR solution is nice to mention as an alternative that avoids sum-based overflow in fixed-width integer languages.
+How to Explain Verbally:
+Because exactly one number is missing, I can compare what the total should have been with what I actually received.
+=== QUESTION 13 ===
+Category: Lists
+Title: Q13. Two Sum
+Problem Statement:
+Return indices of two numbers whose sum equals a target.
+How to Think in the Interview:
+￼ State the brute force first if you want to show improvement.
+￼ Then say the real solution is a hash map storing previously seen values.
+￼ Clarify whether duplicate numbers are allowed and whether one solution is guaranteed.
+Solution 1 - Brute force nested loops:
+def two_sum(nums, target):
+for i in range(len(nums)):
+for j in range(i + 1, len(nums)):
+if nums[i] + nums[j] == target:
+return i, j
+return None
+Solution 2 - Hash map of complements:
+def two_sum(nums, target):
+seen = {}
+for i, num in enumerate(nums):
+needed = target - num
+if needed in seen:
+return seen[needed], i
+seen[num] = i
+return None
+Complexity and Trade-off Summary:
+￼ Brute force nested loops: Time O(n^2), Space O(1).
+￼ Hash map of complements: Time O(n), Space O(n).
+Which Solution is Better and Why:
+The hash-map approach is clearly better because it trades extra memory for linear time. In interviews, it is a textbook example of moving from repeated scanning to constant-time lookup.
+How to Explain Verbally:
+While scanning the list, I ask: what partner value do I need for the current number? If I have already seen that partner, I am done.
+=== QUESTION 14 ===
+Category: Lists
+Title: Q14. Rotate a list by k steps
+Problem Statement:
+Rotate a list to the right by k positions.
+How to Think in the Interview:
+￼ Clarify whether rotation should be in place or can return a new list.
+￼ Remember to reduce k with modulo to handle large rotations.
+￼ Mention slicing first in Python, then the in-place reversal method as an algorithmic alternative.
+Solution 1 - Python slicing:
+def rotate_list(nums, k):
+if not nums:
+return []
+k %= len(nums)
+return nums[-k:] + nums[:-k]
+Solution 2 - In-place reversal trick:
+def rotate_list(nums, k):
+if not nums:
+return nums
+k %= len(nums)
+def reverse(arr, left, right):
+while left < right:
+arr[left], arr[right] = arr[right], arr[left]
+left += 1
+right -= 1
+reverse(nums, 0, len(nums) - 1)
+reverse(nums, 0, k - 1)
+reverse(nums, k, len(nums) - 1)
+return nums
+Complexity and Trade-off Summary:
+￼ Python slicing: Time O(n), Space O(n).
+￼ In-place reversal trick: Time O(n), Space O(1).
+Which Solution is Better and Why:
+If the interviewer values Pythonic clarity, slicing is better. If they care about in-place optimization or language-agnostic algorithm design, the reversal method is stronger.
+How to Explain Verbally:
+First normalize k, because rotating by length times changes nothing. Then either use slicing for clarity or use three reversals for an in-place solution.
+=== QUESTION 15 ===
+Category: Lists
+Title: Q15. Move all zeros to the end
+Problem Statement:
+Reorder a list so all zeros move to the end while preserving the order of non-zero elements.
+How to Think in the Interview:
+￼ This is a stable partitioning problem.
+￼ Mention that relative order of non-zero elements matters.
+￼ The two-pointer overwrite approach is the standard optimized answer.
+Solution 1 - Build a new list:
+def move_zeros(nums):
+non_zero = [x for x in nums if x != 0]
+zeros = [0] * (len(nums) - len(non_zero))
+return non_zero + zeros
+Solution 2 - In-place two-pointer:
+def move_zeros(nums):
+write = 0
+for read in range(len(nums)):
+if nums[read] != 0:
+nums[write], nums[read] = nums[read], nums[write]
+write += 1
+return nums
+Complexity and Trade-off Summary:
+￼ Build a new list: Time O(n), Space O(n).
+￼ In-place two-pointer: Time O(n), Space O(1).
+Which Solution is Better and Why:
+The two-pointer solution is better because it preserves order and uses constant extra space. The list-building approach is fine when mutating input is not required.
+How to Explain Verbally:
+I keep a write pointer for the next non-zero position. Every time I see a non-zero value, I move it forward and advance the write pointer.
+=== QUESTION 16 ===
+Category: Lists
+Title: Q16. Merge two sorted lists
+Problem Statement:
+Return a merged sorted list from two already-sorted input lists.
+How to Think in the Interview:
+￼ Say this is the same merge step used in merge sort.
+￼ Take advantage of the fact that both inputs are already sorted.
+￼ Avoid concatenating and sorting again unless you want a quick baseline.
+Solution 1 - Concatenate then sort:
+def merge_sorted(a, b):
+return sorted(a + b)
+Solution 2 - Two-pointer merge:
+def merge_sorted(a, b):
+i = j = 0
+result = []
+while i < len(a) and j < len(b):
+if a[i] <= b[j]:
+result.append(a[i])
+i += 1
+else:
+result.append(b[j])
+j += 1
+result.extend(a[i:])
+result.extend(b[j:])
+return result
+Complexity and Trade-off Summary:
+￼ Concatenate then sort: Time O((n+m) log(n+m)), Space O(n+m).
+￼ Two-pointer merge: Time O(n+m), Space O(n+m).
+Which Solution is Better and Why:
+The two-pointer merge is the correct optimized answer because it respects existing order and avoids an unnecessary global sort.
+How to Explain Verbally:
+Because each list is already sorted, I never need to search globally. I only compare the current heads and append the smaller one.
+=== QUESTION 17 ===
+Category: Lists
+Title: Q17. Find the intersection of two lists
+Problem Statement:
+Return the common unique elements between two lists.
+How to Think in the Interview:
+￼ Clarify whether duplicates should matter in the output.
+￼ If uniqueness is enough, sets are the cleanest route.
+￼ For sorted lists, a two-pointer solution is another good option.
+Solution 1 - Set intersection:
+def intersection(a, b):
+return list(set(a) & set(b))
+Solution 2 - Two-pointer after sorting:
+def intersection(a, b):
+a = sorted(set(a))
+b = sorted(set(b))
+i = j = 0
+result = []
+while i < len(a) and j < len(b):
+if a[i] == b[j]:
+result.append(a[i])
+i += 1
+j += 1
+elif a[i] < b[j]:
+i += 1
+else:
+j += 1
+return result
+Complexity and Trade-off Summary:
+￼ Set intersection: Time O(n+m), Space O(n+m).
+￼ Two-pointer after sorting: Time O(n log n + m log m), Space O(n+m).
+Which Solution is Better and Why:
+For Python interviews, set intersection is usually better because it is concise and directly communicates intent. The two-pointer approach is useful when inputs are already sorted or when you want to show algorithmic range.
+How to Explain Verbally:
+If only unique overlap is required, hashing is the simplest way to convert membership checks into constant-time operations.
+=== QUESTION 18 ===
+Category: Lists
+Title: Q18. Top K frequent elements
+Problem Statement:
+Return the k most frequent elements from a list.
+How to Think in the Interview:
+￼ Frequency map comes first.
+￼ Then choose between full sort and heap depending on k vs n.
+￼ Say explicitly that if k is small, a heap can save work.
+Solution 1 - Sort by frequency:
+from collections import Counter
+def top_k_frequent(nums, k):
+freq = Counter(nums)
+return [num for num, _ in sorted(freq.items(), key=lambda x: x[1], reverse=True)[:k]]
+Solution 2 - Heap based:
+from collections import Counter
+import heapq
+def top_k_frequent(nums, k):
+freq = Counter(nums)
+return [num for num, _ in heapq.nlargest(k, freq.items(), key=lambda x: x[1])]
+Complexity and Trade-off Summary:
+￼ Sort by frequency: Time O(n log n) in terms of distinct items, Space O(n).
+￼ Heap based: Time O(n log k) after counting, Space O(n).
+Which Solution is Better and Why:
+When k is much smaller than the number of distinct items, the heap-based approach is better. If simplicity matters more and the data is modest, sorting is perfectly acceptable.
+How to Explain Verbally:
+First count frequencies, then decide whether I really need to fully sort everything. If I only need the top few, a heap is more efficient.
+=== QUESTION 19 ===
+Category: Lists
+Title: Q19. Group records by key
+Problem Statement:
+Given a list of dictionaries, group them by a chosen key such as department.
+How to Think in the Interview:
+￼ This is a common data engineering shaping task.
+￼ Mention defaultdict because it removes repetitive key checks.
+￼ Clarify whether you want raw records or aggregated values per group.
+Solution 1 - defaultdict(list):
+from collections import defaultdict
+def group_by_key(records, key):
+groups = defaultdict(list)
+for record in records:
+groups[record[key]].append(record)
+return dict(groups)
+Solution 2 - Manual dictionary construction:
+def group_by_key(records, key):
+groups = {}
+for record in records:
+group_key = record[key]
+if group_key not in groups:
+groups[group_key] = []
+groups[group_key].append(record)
+return groups
+Complexity and Trade-off Summary:
+￼ defaultdict(list): Time O(n), Space O(n).
+￼ Manual dictionary construction: Time O(n), Space O(n).
+Which Solution is Better and Why:
+Both are linear. defaultdict is usually better because the code is shorter and less error-prone. The manual version is useful to show the underlying mechanics.
+How to Explain Verbally:
+Grouping is just repeated bucket assignment: compute the bucket key, then append the current record into that bucket.
+=== QUESTION 20 ===
+Category: Lists
+Title: Q20. Flatten a nested list
+Problem Statement:
+Flatten a nested list like [1, [2, [3, 4]], 5] into [1, 2, 3, 4, 5].
+How to Think in the Interview:
+￼ Clarify whether nesting depth is one level or arbitrary.
+￼ A recursive solution is elegant; an iterative stack solution avoids recursion depth issues.
+￼ Mention that strings should usually not be treated as nested iterables here.
+Solution 1 - Recursive flatten:
+def flatten(items):
+result = []
+for item in items:
+if isinstance(item, list):
+result.extend(flatten(item))
+else:
+result.append(item)
+return result
+Solution 2 - Iterative stack:
+def flatten(items):
+stack = list(reversed(items))
+result = []
+while stack:
+item = stack.pop()
+if isinstance(item, list):
+stack.extend(reversed(item))
+else:
+result.append(item)
+return result
+Complexity and Trade-off Summary:
+￼ Recursive flatten: Time O(n), Space O(d) recursion depth plus output, where d is nesting depth.
+￼ Iterative stack: Time O(n), Space O(n) worst case.
+Which Solution is Better and Why:
+Recursion is easier to explain and write for arbitrary nesting. The iterative stack version is better when nesting can be very deep and recursion limits are a concern.
+How to Explain Verbally:
+When I see a nested sublist, I need to process its contents in the same way as the outer list, which naturally suggests recursion.
+SECTION 3: HASH MAPS AND SETS (Q21 - Q28)
+=== QUESTION 21 ===
+Category: Hash Maps and Sets
+Title: Q21. Count occurrences using a dictionary
+Problem Statement:
+Given a list of items, return a dictionary with counts of each item.
+How to Think in the Interview:
+￼ This is the simplest frequency-map pattern and appears everywhere.
+￼ Mention dict.get, defaultdict, or Counter.
+￼ State that counting converts repeated scans into one pass.
+Solution 1 - Manual dict.get:
+def count_items(items):
+counts = {}
+for item in items:
+counts[item] = counts.get(item, 0) + 1
+return counts
+Solution 2 - Counter:
+from collections import Counter
+def count_items(items):
+return dict(Counter(items))
+Complexity and Trade-off Summary:
+￼ Manual dict.get: Time O(n), Space O(k).
+￼ Counter: Time O(n), Space O(k).
+Which Solution is Better and Why:
+Counter is concise and production-friendly, but the manual dictionary version is often better in interviews because it shows you understand what Counter is doing under the hood.
+How to Explain Verbally:
+Instead of scanning the list separately for each value, I maintain running counts in a dictionary as I traverse once.
+=== QUESTION 22 ===
+Category: Hash Maps and Sets
+Title: Q22. Invert a dictionary with duplicate values
+Problem Statement:
+Convert {'a':1,'b':1,'c':2} into {1:['a','b'], 2:['c']}.
+How to Think in the Interview:
+￼ Mention early that values may repeat, so a one-to-one inversion is not safe.
+￼ That means the new structure should map each value to a list of original keys.
+￼ defaultdict(list) is a clean fit.
+Solution 1 - defaultdict(list):
+from collections import defaultdict
+def invert_dict(d):
+result = defaultdict(list)
+for key, value in d.items():
+result[value].append(key)
+return dict(result)
+Solution 2 - Manual dictionary setup:
+def invert_dict(d):
+result = {}
+for key, value in d.items():
+if value not in result:
+result[value] = []
+result[value].append(key)
+return result
+Complexity and Trade-off Summary:
+￼ defaultdict(list): Time O(n), Space O(n).
+￼ Manual dictionary setup: Time O(n), Space O(n).
+Which Solution is Better and Why:
+Both are linear. defaultdict is usually better because list initialization becomes cleaner. The key interview insight is not the syntax but recognizing that duplicate values require grouping.
+How to Explain Verbally:
+If multiple keys share the same value, the inverted structure cannot be a plain one-to-one dictionary. Each value must point to a collection of keys.
+=== QUESTION 23 ===
+Category: Hash Maps and Sets
+Title: Q23. Merge a list of dictionaries by id
+Problem Statement:
+Given records with the same id spread across multiple dictionaries, merge them into one dictionary per id.
+How to Think in the Interview:
+￼ Clarify collision rules: later values override earlier ones or not.
+￼ Use id as the grouping key and update fields progressively.
+￼ This is common when combining partial entity snapshots.
+Solution 1 - Hash map + update:
+def merge_by_id(records):
+merged = {}
+for record in records:
+key = record['id']
+if key not in merged:
+merged[key] = {}
+merged[key].update(record)
+return list(merged.values())
+Solution 2 - Sort + groupby:
+from itertools import groupby
+def merge_by_id(records):
+records = sorted(records, key=lambda r: r['id'])
+result = []
+for key, group in groupby(records, key=lambda r: r['id']):
+merged = {}
+for record in group:
+merged.update(record)
+result.append(merged)
+return result
+Complexity and Trade-off Summary:
+￼ Hash map + update: Time O(n * f), where f is average number of fields, Space O(n).
+￼ Sort + groupby: Time O(n log n), Space O(n).
+Which Solution is Better and Why:
+The hash-map approach is better when input is unsorted and you need one linear pass. groupby is useful if data is already sorted or if you want to present an alternative grouping style.
+How to Explain Verbally:
+Each id represents one logical entity. So I maintain one aggregate dictionary per id and keep applying updates as I read more records.
+=== QUESTION 24 ===
+Category: Hash Maps and Sets
+Title: Q24. Detect duplicates in a list
+Problem Statement:
+Return True if a list contains any duplicate element.
+How to Think in the Interview:
+￼ This is really a membership-check problem.
+￼ Say that if duplicates exist, the set size will be smaller than the list size.
+￼ The one-pass early-exit version is better if you want to stop as soon as a duplicate appears.
+Solution 1 - Compare list length to set length:
+def has_duplicates(items):
+return len(items) != len(set(items))
+Solution 2 - One-pass seen set:
+def has_duplicates(items):
+seen = set()
+for item in items:
+if item in seen:
+return True
+seen.add(item)
+return False
+Complexity and Trade-off Summary:
+￼ Compare list length to set length: Time O(n), Space O(n).
+￼ One-pass seen set: Time O(n), Space O(n), with early exit when a duplicate appears.
+Which Solution is Better and Why:
+If you want the shortest Pythonic solution, compare lengths. If you want better interview storytelling and early return, the one-pass seen-set version is better.
+How to Explain Verbally:
+Duplicates matter only if I encounter a value I have already seen, so a set lets me test that in constant time as I scan.
+=== QUESTION 25 ===
+Category: Hash Maps and Sets
+Title: Q25. Sort a dictionary by value
+Problem Statement:
+Return dictionary items sorted by value in descending order.
+How to Think in the Interview:
+￼ Clarify whether you need a list of tuples or an ordered dictionary-like structure.
+￼ In Python interviews, returning sorted key-value pairs is usually enough.
+￼ Be explicit that dictionaries preserve insertion order in modern Python, but sorting still returns a new order.
+Solution 1 - sorted with lambda:
+def sort_dict_by_value(d):
+return sorted(d.items(), key=lambda x: x[1], reverse=True)
+Solution 2 - heapq.nlargest for top few:
+import heapq
+def top_items_by_value(d, k):
+return heapq.nlargest(k, d.items(), key=lambda x: x[1])
+Complexity and Trade-off Summary:
+￼ sorted with lambda: Time O(n log n), Space O(n).
+￼ heapq.nlargest for top few: Time O(n log k), Space O(k) for top-k output.
+Which Solution is Better and Why:
+If you need the full ordering, sorted is the right answer. If the interviewer asks only for the largest few items, heapq.nlargest is better.
+How to Explain Verbally:
+Sorting by a dictionary's values is simply sorting its item pairs with a custom key function.
+=== QUESTION 26 ===
+Category: Hash Maps and Sets
+Title: Q26. Count pairs with a given sum
+Problem Statement:
+Return the number of unique index pairs whose values add up to target.
+How to Think in the Interview:
+￼ Clarify whether pairs are by indices or unique values.
+￼ A brute-force nested loop is the baseline.
+￼ The optimized approach tracks complements using a frequency map.
+Solution 1 - Brute force:
+def count_pairs(nums, target):
+count = 0
+for i in range(len(nums)):
+for j in range(i + 1, len(nums)):
+if nums[i] + nums[j] == target:
+count += 1
+return count
+Solution 2 - Frequency-map scan:
+def count_pairs(nums, target):
+seen = {}
+count = 0
+for num in nums:
+count += seen.get(target - num, 0)
+seen[num] = seen.get(num, 0) + 1
+return count
+Complexity and Trade-off Summary:
+￼ Brute force: Time O(n^2), Space O(1).
+￼ Frequency-map scan: Time O(n), Space O(n).
+Which Solution is Better and Why:
+The frequency-map approach is much better because it counts valid complements in one pass. It is a strong interview answer because it extends naturally to duplicate values.
+How to Explain Verbally:
+For every number, I ask how many matching complements I have already seen. That instantly tells me how many new valid pairs the current number creates.
+=== QUESTION 27 ===
+Category: Hash Maps and Sets
+Title: Q27. Find symmetric pairs
+Problem Statement:
+Given pairs like (1,2) and (2,1), return all symmetric matches.
+How to Think in the Interview:
+￼ This is a good 'store what you saw' problem.
+￼ Use a set of pairs for constant-time reverse lookup.
+￼ Clarify whether duplicates should appear once or multiple times.
+Solution 1 - Seen set of pairs:
+def symmetric_pairs(pairs):
+seen = set()
+result = []
+for a, b in pairs:
+if (b, a) in seen:
+result.append((a, b))
+seen.add((a, b))
+return result
+Solution 2 - Brute force compare every pair:
+def symmetric_pairs(pairs):
+result = []
+for i in range(len(pairs)):
+for j in range(i + 1, len(pairs)):
+if pairs[i][0] == pairs[j][1] and pairs[i][1] == pairs[j][0]:
+result.append(pairs[j])
+return result
+Complexity and Trade-off Summary:
+￼ Seen set of pairs: Time O(n), Space O(n).
+￼ Brute force compare every pair: Time O(n^2), Space O(1) extra.
+Which Solution is Better and Why:
+The seen-set approach is better because it turns reverse-pair detection into a constant-time membership test.
+How to Explain Verbally:
+When I read a pair (a, b), I only need to know whether I have already seen its reverse (b, a). A set is perfect for that.
+=== QUESTION 28 ===
+Category: Hash Maps and Sets
+Title: Q28. Build running balance from transactions
+Problem Statement:
+Given transactions like [('A', 100), ('A', -30), ('B', 50)], return final balance per account.
+How to Think in the Interview:
+￼ This is a standard aggregation problem.
+￼ Hash map by account is the natural shape.
+￼ Mention that this pattern is exactly how many ETL aggregations begin before moving to SQL or Spark.
+Solution 1 - Dictionary accumulation:
+def balances(transactions):
+result = {}
+for account, amount in transactions:
+result[account] = result.get(account, 0) + amount
+return result
+Solution 2 - defaultdict(int):
+from collections import defaultdict
+def balances(transactions):
+result = defaultdict(int)
+for account, amount in transactions:
+result[account] += amount
+return dict(result)
+Complexity and Trade-off Summary:
+￼ Dictionary accumulation: Time O(n), Space O(k).
+￼ defaultdict(int): Time O(n), Space O(k).
+Which Solution is Better and Why:
+Both are equally efficient. defaultdict(int) is usually cleaner. The real interview value is being explicit that you are doing keyed aggregation in one pass.
+How to Explain Verbally:
+Each transaction updates one account's running total, so I keep a dictionary where each key is an account and each value is its current balance.
+SECTION 4: FUNCTIONS AND RECURSION (Q29 - Q30)
+=== QUESTION 29 ===
+Category: Functions and Recursion
+Title: Q29. Factorial
+Problem Statement:
+Return n! for a non-negative integer n.
+How to Think in the Interview:
+￼ Clarify base cases 0 and 1.
+￼ Mention recursive definition, then discuss iterative version to avoid call-stack overhead.
+￼ Say explicitly that recursion is conceptually clean but not always operationally best in Python.
+Solution 1 - Recursive:
+def factorial(n):
+if n < 0:
+raise ValueError('n must be non-negative')
+if n in (0, 1):
+return 1
+return n * factorial(n - 1)
+Solution 2 - Iterative:
+def factorial(n):
+if n < 0:
+raise ValueError('n must be non-negative')
+result = 1
+for i in range(2, n + 1):
+result *= i
+return result
+Complexity and Trade-off Summary:
+￼ Recursive: Time O(n), Space O(n) recursion stack.
+￼ Iterative: Time O(n), Space O(1).
+Which Solution is Better and Why:
+The iterative solution is better in Python because it avoids recursion depth issues and extra call overhead. The recursive version is still worth mentioning because it matches the mathematical definition.
+How to Explain Verbally:
+Factorial has a natural recurrence, but in production Python I would usually choose iteration for better space behavior.
+=== QUESTION 30 ===
+Category: Functions and Recursion
+Title: Q30. Fibonacci number
+Problem Statement:
+Return the nth Fibonacci number.
+How to Think in the Interview:
+￼ This is a classic example where naive recursion repeats work.
+￼ Start by naming the brute-force recursion, then optimize with memoization or iteration.
+￼ Mention the recurrence clearly before coding.
+Solution 1 - Naive recursion:
+def fib(n):
+if n <= 1:
+return n
+return fib(n - 1) + fib(n - 2)
+Solution 2 - Iterative dynamic programming:
+def fib(n):
+if n <= 1:
+return n
+prev2, prev1 = 0, 1
+for _ in range(2, n + 1):
+prev2, prev1 = prev1, prev1 + prev2
+return prev1
+Complexity and Trade-off Summary:
+￼ Naive recursion: Time O(2^n), Space O(n) recursion stack.
+￼ Iterative dynamic programming: Time O(n), Space O(1).
+Which Solution is Better and Why:
+The iterative version is far better because it avoids repeated subproblem evaluation. If the interviewer asks about recursion, mention memoization as the bridge from exponential to linear.
+How to Explain Verbally:
+The naive recursive definition is easy to write but very wasteful. Because the same Fibonacci values are reused repeatedly, dynamic programming or iteration is the right optimization.
+SECTION 5: PROBLEM SOLVING (Q31 - Q36)
+=== QUESTION 31 ===
+Category: Problem Solving
+Title: Q31. Prime number check
+Problem Statement:
+Return True if a number is prime, otherwise False.
+How to Think in the Interview:
+￼ Clarify that numbers less than 2 are not prime.
+￼ A good optimization is checking divisors only up to sqrt(n).
+￼ Mention skipping even numbers after handling 2.
+Solution 1 - Check all numbers from 2 to n-1:
+def is_prime(n):
+if n < 2:
+return False
+for i in range(2, n):
+if n % i == 0:
+return False
+return True
+Solution 2 - Check up to sqrt(n):
+def is_prime(n):
+if n < 2:
+return False
+if n == 2:
+return True
+if n % 2 == 0:
+return False
+i = 3
+while i * i <= n:
+if n % i == 0:
+return False
+i += 2
+return True
+Complexity and Trade-off Summary:
+￼ Check all numbers from 2 to n-1: Time O(n), Space O(1).
+￼ Check up to sqrt(n): Time O(sqrt(n)), Space O(1).
+Which Solution is Better and Why:
+The sqrt-based solution is clearly better because factors come in pairs, so any composite number must have a factor at or below its square root.
+How to Explain Verbally:
+Once I find one factor smaller than sqrt(n), the matching larger factor is automatic. That is why checking beyond sqrt(n) is wasted work.
+=== QUESTION 32 ===
+Category: Problem Solving
+Title: Q32. Generate all primes up to n
+Problem Statement:
+Return all prime numbers less than or equal to n.
+How to Think in the Interview:
+￼ Mention repeated prime-checking as a baseline.
+￼ Then introduce the Sieve of Eratosthenes as the proper scalable method.
+￼ Explain why marking multiples avoids redundant work.
+Solution 1 - Check each number independently:
+def primes_upto(n):
+result = []
+def is_prime(x):
+if x < 2:
+return False
+i = 2
+while i * i <= x:
+if x % i == 0:
+return False
+i += 1
+return True
+for num in range(2, n + 1):
+if is_prime(num):
+result.append(num)
+return result
+Solution 2 - Sieve of Eratosthenes:
+def primes_upto(n):
+if n < 2:
+return []
+is_prime = [True] * (n + 1)
+is_prime[0] = is_prime[1] = False
+p = 2
+while p * p <= n:
+if is_prime[p]:
+for multiple in range(p * p, n + 1, p):
+is_prime[multiple] = False
+p += 1
+return [i for i, prime in enumerate(is_prime) if prime]
+Complexity and Trade-off Summary:
+￼ Check each number independently: Roughly O(n * sqrt(n)), Space O(1) extra plus output.
+￼ Sieve of Eratosthenes: Time about O(n log log n), Space O(n).
+Which Solution is Better and Why:
+The sieve is the better answer when you need many primes because it reuses work across numbers instead of rechecking divisibility independently for each candidate.
+How to Explain Verbally:
+If I only needed to test one number, sqrt(n) checking is fine. But to generate many primes, the sieve is better because it marks multiples in bulk.
+=== QUESTION 33 ===
+Category: Problem Solving
+Title: Q33. Binary search in a sorted array
+Problem Statement:
+Return the index of a target in a sorted list, or -1 if absent.
+How to Think in the Interview:
+￼ State the precondition: input must already be sorted.
+￼ Explain your interval convention clearly, either closed [l, r] or half-open [l, r).
+￼ Most binary-search bugs come from pointer updates and mid handling.
+Solution 1 - Iterative binary search:
+def binary_search(nums, target):
+left, right = 0, len(nums) - 1
+while left <= right:
+mid = (left + right) // 2
+if nums[mid] == target:
+return mid
+if nums[mid] < target:
+left = mid + 1
+else:
+right = mid - 1
+return -1
+Solution 2 - Use bisect module:
+import bisect
+def binary_search(nums, target):
+idx = bisect.bisect_left(nums, target)
+if idx < len(nums) and nums[idx] == target:
+return idx
+return -1
+Complexity and Trade-off Summary:
+￼ Iterative binary search: Time O(log n), Space O(1).
+￼ Use bisect module: Time O(log n), Space O(1).
+Which Solution is Better and Why:
+In interviews, the manual implementation is usually better because it proves you understand the pointer movement. The bisect version is good to mention as Python's library support.
+How to Explain Verbally:
+After each comparison, I discard the half of the array where the target cannot possibly exist.
+=== QUESTION 34 ===
+Category: Problem Solving
+Title: Q34. Longest substring without repeating characters
+Problem Statement:
+Return the length of the longest substring with all unique characters.
+How to Think in the Interview:
+￼ This is a sliding-window problem.
+￼ Say 'expand right, shrink left when duplicate appears'.
+￼ A set works, but a last-seen-index map often leads to cleaner jumps.
+Solution 1 - Sliding window with set:
+def longest_unique_substring(s):
+seen = set()
+left = 0
+best = 0
+for right, ch in enumerate(s):
+while ch in seen:
+seen.remove(s[left])
+left += 1
+seen.add(ch)
+best = max(best, right - left + 1)
+return best
+Solution 2 - Last-seen index map:
+def longest_unique_substring(s):
+last_seen = {}
+left = 0
+best = 0
+for right, ch in enumerate(s):
+if ch in last_seen and last_seen[ch] >= left:
+left = last_seen[ch] + 1
+last_seen[ch] = right
+best = max(best, right - left + 1)
+return best
+Complexity and Trade-off Summary:
+￼ Sliding window with set: Time O(n), Space O(k).
+￼ Last-seen index map: Time O(n), Space O(k).
+Which Solution is Better and Why:
+The index-map approach is often better because it can jump the left pointer directly rather than removing characters one by one.
+How to Explain Verbally:
+As soon as a duplicate appears, my current window becomes invalid, so I move the left boundary just past the previous occurrence of that character.
+=== QUESTION 35 ===
+Category: Problem Solving
+Title: Q35. Merge overlapping intervals
+Problem Statement:
+Given intervals like [[1,3],[2,6],[8,10]], merge overlapping intervals.
+How to Think in the Interview:
+￼ Sorting by start time is the key first step.
+￼ After sorting, only the latest merged interval matters.
+￼ This is a pattern interviewers love because it tests ordering + accumulation.
+Solution 1 - Sort and merge:
+def merge_intervals(intervals):
+if not intervals:
+return []
+intervals.sort(key=lambda x: x[0])
+merged = [intervals[0]]
+for start, end in intervals[1:]:
+last_end = merged[-1][1]
+if start <= last_end:
+merged[-1][1] = max(last_end, end)
+else:
+merged.append([start, end])
+return merged
+Solution 2 - Build after separate overlap check helper:
+def overlaps(a, b):
+return b[0] <= a[1]
+def merge_intervals(intervals):
+intervals = sorted(intervals, key=lambda x: x[0])
+result = []
+for interval in intervals:
+if not result or not overlaps(result[-1], interval):
+result.append(interval[:])
+else:
+result[-1][1] = max(result[-1][1], interval[1])
+return result
+Complexity and Trade-off Summary:
+￼ Sort and merge: Time O(n log n), Space O(n) for output.
+￼ Build after separate overlap check helper: Time O(n log n), Space O(n).
+Which Solution is Better and Why:
+Both are essentially the same algorithm. The second version is slightly easier to narrate because the overlap check is explicit and readable.
+How to Explain Verbally:
+Sorting converts the problem into a single left-to-right scan. Once sorted, I only need to compare each interval with the last merged interval.
+=== QUESTION 36 ===
+Category: Problem Solving
+Title: Q36. Maximum subarray sum
+Problem Statement:
+Return the largest possible sum of a contiguous subarray.
+How to Think in the Interview:
+￼ State the brute-force baseline briefly.
+￼ The optimized answer is Kadane's algorithm.
+￼ Explain the local decision: extend current subarray or start fresh here.
+Solution 1 - Brute force:
+def max_subarray(nums):
+best = float('-inf')
+for i in range(len(nums)):
+total = 0
+for j in range(i, len(nums)):
+total += nums[j]
+best = max(best, total)
+return best
+Solution 2 - Kadane's algorithm:
+def max_subarray(nums):
+current = best = nums[0]
+for num in nums[1:]:
+current = max(num, current + num)
+best = max(best, current)
+return best
+Complexity and Trade-off Summary:
+￼ Brute force: Time O(n^2), Space O(1).
+￼ Kadane's algorithm: Time O(n), Space O(1).
+Which Solution is Better and Why:
+Kadane's algorithm is far better because it avoids recomputing sums for every start index. It is one of the best examples of local optimal choice leading to a global optimum.
+How to Explain Verbally:
+At each position, the best subarray ending here is either the current element alone or the current element appended to the previous best-ending-here subarray.
+SECTION 6: DATA ENGINEERING TASKS (Q37 - Q44)
+=== QUESTION 37 ===
+Category: Data Engineering Tasks
+Title: Q37. Read a large log file and count ERROR lines
+Problem Statement:
+Count how many lines in a large log file contain the word ERROR without loading the full file into memory.
+How to Think in the Interview:
+￼ Say out loud that memory efficiency matters because the file is large.
+￼ A streaming line-by-line approach is the production-safe default.
+￼ The anti-pattern is file.read() on very large inputs.
+Solution 1 - Read full file into memory:
+def count_errors(path):
+with open(path, 'r', encoding='utf-8') as f:
+data = f.read()
+return sum(1 for line in data.splitlines() if 'ERROR' in line)
+Solution 2 - Stream line by line:
+def count_errors(path):
+count = 0
+with open(path, 'r', encoding='utf-8') as f:
+for line in f:
+if 'ERROR' in line:
+count += 1
+return count
+Complexity and Trade-off Summary:
+￼ Read full file into memory: Time O(n), Space O(n) because the whole file is loaded.
+￼ Stream line by line: Time O(n), Space O(1) extra beyond one line buffer.
+Which Solution is Better and Why:
+The streaming solution is better for production because it scales to large files and keeps memory usage stable.
+How to Explain Verbally:
+The core requirement is not just correctness but scalability. Since I only need a count, there is no reason to hold the entire file in memory.
+=== QUESTION 38 ===
+Category: Data Engineering Tasks
+Title: Q38. Parse CSV and aggregate a numeric column
+Problem Statement:
+Given a CSV file with columns department and salary, return total salary by department.
+How to Think in the Interview:
+￼ Mention csv.DictReader for safer parsing than manual split(',').
+￼ Clarify missing values and type conversion.
+￼ This is a mini version of group-by aggregation in code.
+Solution 1 - Manual split:
+def salary_by_department(path):
+totals = {}
+with open(path, 'r', encoding='utf-8') as f:
+next(f)  # skip header
+for line in f:
+department, salary = line.strip().split(',')
+totals[department] = totals.get(department, 0) + int(salary)
+return totals
+Solution 2 - csv.DictReader:
+import csv
+def salary_by_department(path):
+totals = {}
+with open(path, 'r', encoding='utf-8', newline='') as f:
+reader = csv.DictReader(f)
+for row in reader:
+dept = row['department']
+salary = int(row['salary'])
+totals[dept] = totals.get(dept, 0) + salary
+return totals
+Complexity and Trade-off Summary:
+￼ Manual split: Time O(n), Space O(k), but fragile for quoted CSV values.
+￼ csv.DictReader: Time O(n), Space O(k).
+Which Solution is Better and Why:
+DictReader is the better real-world answer because CSV parsing edge cases like quoted commas are handled correctly.
+How to Explain Verbally:
+Logically, this is just a group-by sum. The production detail is using a proper CSV parser instead of relying on naive string splitting.
+=== QUESTION 39 ===
+Category: Data Engineering Tasks
+Title: Q39. Parse nested JSON and extract selected fields
+Problem Statement:
+Given nested JSON records, extract id, customer name, and order total into a flatter structure.
+How to Think in the Interview:
+￼ Clarify whether the input is a Python dict or a JSON string.
+￼ Mention safe access with get to avoid KeyError when fields are missing.
+￼ Flattening nested structures is a common ETL task.
+Solution 1 - Direct key access:
+def flatten_order(record):
+return {
+'id': record['id'],
+'customer_name': record['customer']['name'],
+'total': record['order']['total']
+}
+Solution 2 - Safe extraction with get:
+def flatten_order(record):
+customer = record.get('customer', {})
+order = record.get('order', {})
+return {
+'id': record.get('id'),
+'customer_name': customer.get('name'),
+'total': order.get('total')
+}
+Complexity and Trade-off Summary:
+￼ Direct key access: Time O(1) per record, but brittle if keys are missing.
+￼ Safe extraction with get: Time O(1) per record, safer for partial data.
+Which Solution is Better and Why:
+The safe-extraction version is better in production pipelines because source data is often messy. Direct indexing is fine when the schema is guaranteed.
+How to Explain Verbally:
+The algorithm is simple field extraction, but robust handling of missing nested keys is what makes it pipeline-safe.
+=== QUESTION 40 ===
+Category: Data Engineering Tasks
+Title: Q40. Compare two files line by line
+Problem Statement:
+Return the first line number where two text files differ.
+How to Think in the Interview:
+￼ Clarify whether files can have different lengths.
+￼ Do not read both files fully if they may be large.
+￼ Streaming both iterators together is the scalable pattern.
+Solution 1 - Read all lines first:
+def first_diff(file1, file2):
+with open(file1, 'r', encoding='utf-8') as f1, open(file2, 'r', encoding='utf-8') as f2:
+lines1 = f1.readlines()
+lines2 = f2.readlines()
+max_len = max(len(lines1), len(lines2))
+for i in range(max_len):
+left = lines1[i] if i < len(lines1) else None
+right = lines2[i] if i < len(lines2) else None
+if left != right:
+return i + 1
+return None
+Solution 2 - Streaming with zip_longest:
+from itertools import zip_longest
+def first_diff(file1, file2):
+with open(file1, 'r', encoding='utf-8') as f1, open(file2, 'r', encoding='utf-8') as f2:
+for idx, (left, right) in enumerate(zip_longest(f1, f2), start=1):
+if left != right:
+return idx
+return None
+Complexity and Trade-off Summary:
+￼ Read all lines first: Time O(n), Space O(n).
+￼ Streaming with zip_longest: Time O(n), Space O(1) extra.
+Which Solution is Better and Why:
+The zip_longest streaming approach is better because it works for large files and handles different lengths naturally.
+How to Explain Verbally:
+I only need the first difference, so I should compare the files as streams and stop immediately when a mismatch appears.
+=== QUESTION 41 ===
+Category: Data Engineering Tasks
+Title: Q41. Find duplicate records in a CSV by key
+Problem Statement:
+Given a CSV with a business key column, return all duplicate keys and their counts.
+How to Think in the Interview:
+￼ Clarify whether duplicates mean count > 1 for the key alone or for the whole row.
+￼ This is another frequency-map problem after parsing.
+￼ For very large files, you still stream row by row.
+Solution 1 - Store all rows then count:
+import csv
+from collections import Counter
+def duplicate_keys(path, key_column):
+with open(path, 'r', encoding='utf-8', newline='') as f:
+rows = list(csv.DictReader(f))
+counts = Counter(row[key_column] for row in rows)
+return {k: v for k, v in counts.items() if v > 1}
+Solution 2 - Stream and count keys only:
+import csv
+from collections import Counter
+def duplicate_keys(path, key_column):
+counts = Counter()
+with open(path, 'r', encoding='utf-8', newline='') as f:
+reader = csv.DictReader(f)
+for row in reader:
+counts[row[key_column]] += 1
+return {k: v for k, v in counts.items() if v > 1}
+Complexity and Trade-off Summary:
+￼ Store all rows then count: Time O(n), Space O(n) because all rows are stored.
+￼ Stream and count keys only: Time O(n), Space O(k).
+Which Solution is Better and Why:
+The streaming key-count approach is better because you do not need full rows in memory if the only output is duplicate counts by key.
+How to Explain Verbally:
+The task is logically a group-by count on one column, so I only need to parse rows and update the count for that business key.
+=== QUESTION 42 ===
+Category: Data Engineering Tasks
+Title: Q42. Compute a rolling 7-day average
+Problem Statement:
+Given date-value pairs sorted by date, compute a 7-day moving average.
+How to Think in the Interview:
+￼ Clarify whether there is one value per day and whether dates are contiguous.
+￼ If the window size is fixed, maintain a running sum rather than recomputing each window from scratch.
+￼ This is a classic sliding-window optimization.
+Solution 1 - Recompute each window sum:
+def rolling_average(values, k=7):
+result = []
+for i in range(len(values)):
+if i + 1 >= k:
+window = values[i-k+1:i+1]
+avg = sum(v for _, v in window) / k
+result.append((values[i][0], avg))
+return result
+Solution 2 - Sliding window with running sum:
+def rolling_average(values, k=7):
+result = []
+current_sum = 0
+for i, (_, value) in enumerate(values):
+current_sum += value
+if i >= k:
+current_sum -= values[i-k][1]
+if i + 1 >= k:
+result.append((values[i][0], current_sum / k))
+return result
+Complexity and Trade-off Summary:
+￼ Recompute each window sum: Time O(n * k), Space O(k) per slice.
+￼ Sliding window with running sum: Time O(n), Space O(1) extra beyond output.
+Which Solution is Better and Why:
+The running-sum approach is better because each new element enters the window once and each old element leaves once.
+How to Explain Verbally:
+Because consecutive windows overlap heavily, I should reuse the previous window's sum instead of recalculating all 7 values every time.
+=== QUESTION 43 ===
+Category: Data Engineering Tasks
+Title: Q43. Convert a list of tuples into a nested dictionary
+Problem Statement:
+Given tuples like ('sales', 'north', 100), build {'sales': {'north': 100}}.
+How to Think in the Interview:
+￼ State the desired nesting shape first.
+￼ For two-level nesting, defaultdict(dict) or setdefault are clean options.
+￼ This tests data reshaping more than algorithms.
+Solution 1 - setdefault:
+def to_nested_dict(rows):
+result = {}
+for level1, level2, value in rows:
+result.setdefault(level1, {})[level2] = value
+return result
+Solution 2 - defaultdict(dict):
+from collections import defaultdict
+def to_nested_dict(rows):
+result = defaultdict(dict)
+for level1, level2, value in rows:
+result[level1][level2] = value
+return dict(result)
+Complexity and Trade-off Summary:
+￼ setdefault: Time O(n), Space O(n).
+￼ defaultdict(dict): Time O(n), Space O(n).
+Which Solution is Better and Why:
+Both are good. setdefault is nice when the nesting is shallow and explicit. defaultdict is cleaner when repeated initialization would otherwise clutter the code.
+How to Explain Verbally:
+Each tuple gives me a path in the output structure: first bucket by the outer key, then assign the inner key's value.
+=== QUESTION 44 ===
+Category: Data Engineering Tasks
+Title: Q44. Implement a simple log parser
+Problem Statement:
+Given lines like '2026-03-01 INFO serviceA Started', parse them into structured dictionaries.
+How to Think in the Interview:
+￼ Clarify the exact log format and whether messages can contain spaces.
+￼ split(maxsplit=3) is a great trick here because the message should keep its internal spaces.
+￼ Mention validation if malformed lines are possible.
+Solution 1 - Naive split:
+def parse_log(line):
+parts = line.split()
+return {
+'date': parts[0],
+'level': parts[1],
+'service': parts[2],
+'message': ' '.join(parts[3:])
+}
+Solution 2 - split with maxsplit and validation:
+def parse_log(line):
+parts = line.strip().split(maxsplit=3)
+if len(parts) < 4:
+return None
+date, level, service, message = parts
+return {
+'date': date,
+'level': level,
+'service': service,
+'message': message
+}
+Complexity and Trade-off Summary:
+￼ Naive split: Time O(n) per line, but fragile if minimum parts are missing.
+￼ split with maxsplit and validation: Time O(n) per line, safer handling of message text.
+Which Solution is Better and Why:
+The maxsplit version is better because it preserves the remainder of the line as the message without manual reconstruction logic.
+How to Explain Verbally:
+The key insight is that only the first three spaces are structural. Everything after that belongs to the message.
+SECTION 7: ADVANCED PYTHON (Q45 - Q50)
+=== QUESTION 45 ===
+Category: Advanced Python
+Title: Q45. Write a decorator that measures execution time
+Problem Statement:
+Create a decorator that prints how long a function took to execute.
+How to Think in the Interview:
+￼ Mention functools.wraps so metadata like function name is preserved.
+￼ A decorator is just a function returning a wrapper.
+￼ State that timing in interviews is often less about exact precision and more about decorator structure.
+Solution 1 - Basic decorator:
+import time
+def timer(func):
+def wrapper(*args, kwargs):
+start = time.time()
+result = func(*args, kwargs)
+end = time.time()
+print(f"Took {end - start:.4f}s")
+return result
+return wrapper
+Solution 2 - Decorator with wraps:
+import time
+from functools import wraps
+def timer(func):
+@wraps(func)
+def wrapper(*args, kwargs):
+start = time.perf_counter()
+result = func(*args, kwargs)
+end = time.perf_counter()
+print(f"{func.name} took {end - start:.4f}s")
+return result
+return wrapper
+Complexity and Trade-off Summary:
+￼ Basic decorator: Time/space overhead is constant around the wrapped call.
+￼ Decorator with wraps: Constant overhead; perf_counter is preferred for elapsed timing.
+Which Solution is Better and Why:
+The second version is better because wraps preserves metadata and perf_counter is more appropriate for measuring elapsed time.
+How to Explain Verbally:
+The wrapper adds behavior before and after the original function call, while still returning the original function's result.
+=== QUESTION 46 ===
+Category: Advanced Python
+Title: Q46. Create a generator that yields chunks from an iterable
+Problem Statement:
+Given an iterable and chunk size k, yield k-sized batches lazily.
+How to Think in the Interview:
+￼ Say laziness matters when the input is large.
+￼ A generator lets you produce one chunk at a time.
+￼ Mention that this pattern is common for batch processing APIs or files.
+Solution 1 - Return full list of chunks:
+def chunks(items, k):
+result = []
+for i in range(0, len(items), k):
+result.append(items[i:i+k])
+return result
+Solution 2 - Yield chunks lazily:
+def chunks(items, k):
+for i in range(0, len(items), k):
+yield items[i:i+k]
+Complexity and Trade-off Summary:
+￼ Return full list of chunks: Time O(n), Space O(n) because all chunks are materialized.
+￼ Yield chunks lazily: Time O(n), Space O(k) per yielded chunk.
+Which Solution is Better and Why:
+The generator version is better when the consumer can process batches incrementally, because memory stays bounded to one chunk at a time.
+How to Explain Verbally:
+If I do not need all chunks at once, yielding them lazily is more scalable and more Pythonic for pipeline-style processing.
+=== QUESTION 47 ===
+Category: Advanced Python
+Title: Q47. Implement a simple LRU cache
+Problem Statement:
+Support get(key) and put(key, value) with least-recently-used eviction.
+How to Think in the Interview:
+￼ State the operations and desired complexity first.
+￼ The interview-ideal structure is hash map plus doubly linked list, but Python's OrderedDict gives the same idea quickly.
+￼ Explain what 'use' means: get and put should both refresh recency.
+Solution 1 - List + dict hybrid:
+class SimpleLRU:
+def init(self, capacity):
+self.capacity = capacity
+self.data = {}
+self.order = []
+def get(self, key):
+if key not in self.data:
+return -1
+self.order.remove(key)
+self.order.append(key)
+return self.data[key]
+def put(self, key, value):
+if key in self.data:
+self.order.remove(key)
+elif len(self.data) == self.capacity:
+oldest = self.order.pop(0)
+del self.data[oldest]
+self.data[key] = value
+self.order.append(key)
+Solution 2 - OrderedDict based:
+from collections import OrderedDict
+class LRUCache:
+def init(self, capacity):
+self.capacity = capacity
+self.data = OrderedDict()
+def get(self, key):
+if key not in self.data:
+return -1
+self.data.move_to_end(key)
+return self.data[key]
+def put(self, key, value):
+if key in self.data:
+self.data.move_to_end(key)
+self.data[key] = value
+if len(self.data) > self.capacity:
+self.data.popitem(last=False)
+Complexity and Trade-off Summary:
+￼ List + dict hybrid: get can degrade to O(n) because list.remove and pop(0) are linear.
+￼ OrderedDict based: Average O(1) for get and put using OrderedDict internals.
+Which Solution is Better and Why:
+The OrderedDict version is much better in Python because it directly supports moving keys by recency and evicting the oldest entry.
+How to Explain Verbally:
+An LRU cache needs both fast key lookup and fast recency updates. In Python, OrderedDict captures that combination nicely.
+=== QUESTION 48 ===
+Category: Advanced Python
+Title: Q48. Find common elements across multiple lists
+Problem Statement:
+Given several lists, return elements present in all of them.
+How to Think in the Interview:
+￼ Clarify whether duplicates matter in the final result.
+￼ For set-style intersection, convert each list to a set.
+￼ If multiplicity matters, a Counter-based approach would be different.
+Solution 1 - Repeated membership checks:
+def common_elements(lists):
+if not lists:
+return []
+first = lists[0]
+result = []
+for item in first:
+if all(item in lst for lst in lists[1:]) and item not in result:
+result.append(item)
+return result
+Solution 2 - Set intersection across all lists:
+def common_elements(lists):
+if not lists:
+return []
+common = set(lists[0])
+for lst in lists[1:]:
+common &= set(lst)
+return list(common)
+Complexity and Trade-off Summary:
+￼ Repeated membership checks: Can degrade badly because membership checks on lists are linear.
+￼ Set intersection across all lists: Time roughly O(total elements), Space O(n).
+Which Solution is Better and Why:
+The set-intersection approach is better because it turns repeated membership checks into hash-based operations and scales far better.
+How to Explain Verbally:
+If multiplicity is irrelevant, each list can be treated as a set of candidates and intersected progressively.
+=== QUESTION 49 ===
+Category: Advanced Python
+Title: Q49. Normalize an email list
+Problem Statement:
+Given a list of raw emails, return valid, lowercased, de-duplicated emails while preserving first-seen order.
+How to Think in the Interview:
+￼ This combines validation, normalization, deduplication, and order preservation.
+￼ In interviews, breaking the problem into stages shows maturity.
+￼ Use a regex only as much as needed; you can say production validation may be stricter.
+Solution 1 - Loop with seen set:
+import re
+def normalize_emails(emails):
+pattern = re.compile(r'^[^@\s]+@[^@\s]+.[^@\s]+$')
+seen = set()
+result = []
+for email in emails:
+cleaned = email.strip().lower()
+if pattern.match(cleaned) and cleaned not in seen:
+seen.add(cleaned)
+result.append(cleaned)
+return result
+Solution 2 - Comprehension + helper function:
+import re
+pattern = re.compile(r'^[^@\s]+@[^@\s]+.[^@\s]+$')
+def is_valid(email):
+return bool(pattern.match(email))
+def normalize_emails(emails):
+normalized = [email.strip().lower() for email in emails]
+filtered = [email for email in normalized if is_valid(email)]
+return list(dict.fromkeys(filtered))
+Complexity and Trade-off Summary:
+￼ Loop with seen set: Time O(n), Space O(n).
+￼ Comprehension + helper function: Time O(n), Space O(n).
+Which Solution is Better and Why:
+Both are valid. The loop version is often better in interviews because all conditions are visible in one place and easy to narrate.
+How to Explain Verbally:
+First normalize case and whitespace, then validate format, then remove duplicates while preserving the first valid occurrence.
+=== QUESTION 50 ===
+Category: Advanced Python
+Title: Q50. Find the top customer by revenue from transactions
+Problem Statement:
+Given transactions with customer_id and amount, return the customer with highest total revenue.
+How to Think in the Interview:
+￼ This is a keyed aggregation followed by a maximum selection.
+￼ Mention ties and empty input as edge cases.
+￼ This is a good data-engineering-style interview problem because it mirrors group-by and top-1 logic.
+Solution 1 - Aggregate then max:
+def top_customer(transactions):
+totals = {}
+for customer_id, amount in transactions:
+totals[customer_id] = totals.get(customer_id, 0) + amount
+if not totals:
+return None
+customer = max(totals, key=totals.get)
+return customer, totals[customer]
+Solution 2 - Counter-style default dictionary:
+from collections import defaultdict
+def top_customer(transactions):
+totals = defaultdict(float)
+for customer_id, amount in transactions:
+totals[customer_id] += amount
+return max(totals.items(), key=lambda x: x[1], default=None)
+Complexity and Trade-off Summary:
+￼ Aggregate then max: Time O(n), Space O(k).
+￼ Counter-style default dictionary: Time O(n), Space O(k).
+Which Solution is Better and Why:
+Both are linear. The defaultdict version is slightly cleaner; the first version may be easier for beginners to understand step by step.
+How to Explain Verbally:
+I first collapse many transaction rows into one revenue total per customer, then perform a simple top-1 selection on those aggregates.
